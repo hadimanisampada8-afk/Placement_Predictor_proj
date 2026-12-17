@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f6f7fb" />
+  <meta name="description" content="A private, practical dashboard for placement readiness, company criteria and interview preparation." />
+  <title>PlacementPath — Student dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <a class="brand auth-brand" href="#" aria-label="PlacementPath home">
+        <span class="brand-mark">P</span>
+        <span>placement<span class="brand-accent">path</span><small>STUDENT PORTAL</small></span>
+      </a>
+      <p class="eyebrow">YOUR PLACEMENT JOURNEY</p>
+      <h1 id="authTitle">Welcome back</h1>
+      <p class="subheading">Sign in to manage your student profile and saved predictions.</p>
+      <div class="auth-tabs" role="tablist" aria-label="Account options">
+        <button class="auth-tab active" type="button" data-auth-mode="login" role="tab" aria-selected="true">Sign in</button>
+        <button class="auth-tab" type="button" data-auth-mode="register" role="tab" aria-selected="false">Create account</button>
+      </div>
+      <form id="authForm" class="auth-form">
+        <div class="field hidden" id="authNameField"><label for="authName">Full name</label><input id="authName" name="name" type="text" maxlength="80" autocomplete="name" /></div>
+        <div class="field"><label for="authEmail">Email address</label><input id="authEmail" name="email" type="email" maxlength="254" autocomplete="email" required /></div>
+        <div class="field"><label for="authPassword">Password</label><input id="authPassword" name="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required /><small class="field-help">Use at least 8 characters.</small></div>
+        <div id="authError" class="form-error hidden" role="alert"></div>
+        <button id="authSubmit" class="button button-primary" type="submit">Sign in <span>→</span></button>
+      </form>
+      <p class="auth-privacy">Your account and prediction history are stored in the configured MongoDB database.</p>
+    </div>
+  </section>
+  <div class="app-shell hidden" id="appShell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-nav="dashboard" aria-label="PlacementPath dashboard">
+        <span class="brand-mark">P</span>
+        <span>placement<span class="brand-accent">path</span><small>STUDENT PORTAL</small></span>
+      </a>
+      <p class="nav-caption">WORKSPACE</p>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-link active" type="button" data-nav="dashboard"><span class="nav-icon">⌂</span> Overview</button>
+        <button class="nav-link" type="button" data-nav="eligibility"><span class="nav-icon">◉</span> Eligibility</button>
+        <button class="nav-link" type="button" data-nav="companies"><span class="nav-icon">▦</span> Companies</button>
+        <button class="nav-link" type="button" data-nav="skills"><span class="nav-icon">✳</span> Skill assessment</button>
+        <button class="nav-link" type="button" data-nav="resume"><span class="nav-icon">▤</span> Resume review</button>
+        <button class="nav-link" type="button" data-nav="prep"><span class="nav-icon">◷</span> Interview prep</button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-help">
+        <span class="help-icon">✦</span>
+        <strong>One step at a time</strong>
+        <p>Small, consistent preparation makes a difference.</p>
+        <button class="text-button" type="button" data-nav="prep">Explore resources <span>→</span></button>
+      </div>
+      <div class="sidebar-user">
+        <div class="avatar" id="sidebarAvatar">S</div>
+        <div class="user-meta"><strong id="sidebarName">Student profile</strong><span id="sidebarProgram">Not set up yet</span></div>
+        <span class="user-menu-dot" aria-hidden="true">···</span>
+      </div>
+    </aside>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <button id="menuToggle" class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+        <div class="breadcrumb"><span>Workspace</span><span class="crumb-divider">/</span><strong id="pageTitle">Overview</strong></div>
+        <div class="topbar-actions"><span class="privacy-chip"><span></span> Private workspace</span><button id="logoutButton" class="logout-button" type="button">Sign out</button><div class="top-avatar" id="topAvatar">S</div></div>
+      </header>
+
+      <main class="content">
+        <div id="storageNotice" class="notice notice-error hidden" role="status"></div>
+
+        <section class="view active" id="view-dashboard" aria-labelledby="dashboardTitle">
+          <div class="page-heading dashboard-heading">
+            <div><p class="eyebrow">YOUR PLACEMENT JOURNEY</p><h1 id="dashboardTitle">Good day<span id="welcomeName"></span> <span class="wave">✦</span></h1><p class="subheading">A clear view of your readiness, opportunities and next steps.</p></div>
+            <button type="button" class="button button-primary" data-nav="eligibility"><span>＋</span> Update profile</button>
+          </div>
+
+          <section class="panel analytics-panel">
+            <div class="panel-heading"><div><p class="eyebrow">SAVED IN YOUR ACCOUNT</p><h2>Prediction analytics</h2></div><span class="profile-status" id="databaseStatus">CHECKING DATABASE</span></div>
+            <p class="analytics-disclaimer">Baseline estimate only — this project has no trained model or placement outcome dataset.</p>
+            <div class="analytics-grid">
+              <article class="analytics-card"><div class="analytics-card-heading"><strong>Readiness over time</strong><span id="predictionCount">0 predictions</span></div><div id="historyChart" class="history-chart"><p class="history-empty">Run a prediction to start your history.</p></div></article>
+              <article class="analytics-card"><div class="analytics-card-heading"><strong>Recent predictions</strong><span id="historyAverage">Average —</span></div><div id="predictionHistory" class="prediction-history"><p class="history-empty">Your saved predictions will appear here.</p></div></article>
+            </div>
+          </section>
+
+          <section class="welcome-banner">
+            <div class="banner-copy">
+              <span class="banner-tag"><span class="live-dot"></span> PLACEMENT READINESS</span>
+              <h2 id="bannerTitle">Your next opportunity<br />starts with preparation.</h2>
+              <p id="bannerText">Complete your student profile to get a personalized eligibility check and company matches.</p>
+              <button type="button" class="button button-light" data-nav="eligibility">Check my readiness <span>→</span></button>
+            </div>
+            <div class="banner-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-core"><span>✦</span></div><div class="art-spark spark-one">✧</div><div class="art-spark spark-two">✦</div><div class="art-label">BUILD<br />YOUR FUTURE</div></div>
+          </section>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-top"><span>Placement readiness</span><span class="stat-icon violet">◉</span></div>
+              <div class="stat-value"><strong id="statScore">—</strong><span id="statScoreSuffix">/ 100</span></div>
+              <div class="mini-progress"><span id="statScoreBar"></span></div>
+              <p id="statScoreCaption">Complete your profile to get started</p>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Company matches</span><span class="stat-icon blue">▦</span></div>
+              <div class="stat-value"><strong id="statCompanies">—</strong><span id="statCompanySuffix">of 6 companies</span></div>
+              <p class="stat-caption">Based on your academic profile</p>
+              <button class="stat-link" type="button" data-nav="companies">View opportunities <span>→</span></button>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Assessment score</span><span class="stat-icon orange">✳</span></div>
+              <div class="stat-value"><strong id="statSkills">—</strong><span id="statSkillsSuffix">/ 100</span></div>
+              <p id="statSkillsCaption" class="stat-caption">Try a quick technical & aptitude check</p>
+              <button class="stat-link" type="button" data-nav="skills">Take assessment <span>→</span></button>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel readiness-panel">
+              <div class="panel-heading"><div><p class="eyebrow">YOUR PROFILE</p><h2>Readiness snapshot</h2></div><button class="icon-button" type="button" data-nav="eligibility" aria-label="Edit profile">↗</button></div>
+              <div id="readinessContent" class="readiness-empty"><div class="empty-icon">◉</div><strong>Your readiness snapshot is waiting</strong><p>Add your academic details to see a personalized breakdown here.</p><button class="button button-secondary" type="button" data-nav="eligibility">Complete profile <span>→</span></button></div>
+            </article>
+            <article class="panel profile-panel">
+              <div class="panel-heading"><div><p class="eyebrow">STUDENT DETAILS</p><h2>Profile overview</h2></div><span class="profile-status" id="profileStatus">NOT STARTED</span></div>
+              <div id="profileSummary" class="profile-empty"><div class="profile-monogram">S</div><h3>Make this space yours</h3><p>Your profile is saved to your account.</p></div>
+              <div id="profileDetails" class="profile-details hidden">
+                <div class="profile-person"><div class="profile-monogram" id="profileMonogram">S</div><div><h3 id="profileDisplayName"></h3><p id="profileDisplayProgram"></p></div></div>
+                <div class="detail-grid">
+                  <div><span>Student ID</span><strong id="profileDisplayId">—</strong></div>
+                  <div><span>Graduating</span><strong id="profileDisplayYear">—</strong></div>
+                  <div><span>CGPA</span><strong id="profileDisplayCgpa">—</strong></div>
+                  <div><span>Attendance</span><strong id="profileDisplayAttendance">—</strong></div>
+                  <div><span>Active backlogs</span><strong id="profileDisplayBacklogs">—</strong></div>
+                  <div><span>Technical skills</span><strong id="profileDisplaySkills">—</strong></div>
+                  <div><span>Internships</span><strong id="profileDisplayInternships">—</strong></div>
+                  <div><span>Projects</span><strong id="profileDisplayProjects">—</strong></div>
+                  <div><span>Certifications</span><strong id="profileDisplayCertifications">—</strong></div>
+                </div>
+              </div>
+              <button class="profile-edit-link" type="button" data-nav="eligibility">Edit academic profile <span>→</span></button>
+            </article>
+          </div>
+
+          <article class="panel next-steps-panel">
+            <div class="panel-heading"><div><p class="eyebrow">KEEP MOVING FORWARD</p><h2>Your next steps</h2></div></div>
+            <div class="next-steps-grid">
+              <button class="next-step" type="button" data-nav="skills"><span class="step-number">01</span><span><strong>Assess your skills</strong><small>Find your strengths and focus areas</small></span><span class="step-arrow">↗</span></button>
+              <button class="next-step" type="button" data-nav="resume"><span class="step-number">02</span><span><strong>Polish your resume</strong><small>Get practical, instant feedback</small></span><span class="step-arrow">↗</span></button>
+              <button class="next-step" type="button" data-nav="prep"><span class="step-number">03</span><span><strong>Practice for interviews</strong><small>Build confidence with a short quiz</small></span><span class="step-arrow">↗</span></button>
+            </div>
+          </article>
+          <p class="page-disclaimer">Placement criteria shown are illustrative. Always confirm requirements with your college placement cell and the employer.</p>
+        </section>
+
+        <section class="view" id="view-eligibility" aria-labelledby="eligibilityTitle">
+          <div class="page-heading"><div><p class="eyebrow">PERSONALIZED READINESS CHECK</p><h1 id="eligibilityTitle">Eligibility assessment</h1><p class="subheading">Tell us where you are today. Get a transparent score and practical next steps.</p></div></div>
+          <div class="assessment-layout">
+            <form class="panel profile-form" id="predictorForm" autocomplete="off">
+              <div class="panel-heading"><div><p class="eyebrow">STUDENT PROFILE</p><h2>Academic & skill details</h2></div><span class="required-note">* Required</span></div>
+              <div class="form-section-label"><span>01</span> Personal information</div>
+              <div class="field-grid">
+                <div class="field"><label for="name">Full name <span>*</span></label><input id="name" name="name" type="text" maxlength="80" autocomplete="name" placeholder="e.g. Alex Morgan" required /></div>
+                <div class="field"><label for="studentId">Student ID</label><input id="studentId" name="studentId" type="text" maxlength="32" placeholder="e.g. 24CSE042" /></div>
+                <div class="field"><label for="program">Degree & branch <span>*</span></label><input id="program" name="program" type="text" maxlength="80" placeholder="e.g. B.Tech, Computer Science" required /></div>
+                <div class="field"><label for="graduationYear">Graduation year <span>*</span></label><select id="graduationYear" name="graduationYear" required><option value="">Select year</option></select></div>
+              </div>
+              <div class="form-section-label"><span>02</span> Academic performance</div>
+              <div class="field-grid">
+                <div class="field"><label for="cgpa">Current CGPA <span>*</span></label><div class="input-suffix"><input id="cgpa" name="cgpa" type="number" min="0" max="10" step="0.01" placeholder="e.g. 8.25" required /><span>/ 10</span></div></div>
+                <div class="field"><label for="backlogs">Active backlogs <span>*</span></label><input id="backlogs" name="backlogs" type="number" min="0" max="50" step="1" placeholder="0" required /></div>
+                <div class="field"><label for="attendance">Attendance <span>*</span></label><div class="input-suffix"><input id="attendance" name="attendance" type="number" min="0" max="100" step="0.1" placeholder="e.g. 86" required /><span>%</span></div></div>
+                <div class="field"><label for="skillsList">Technical skills <span>*</span></label><input id="skillsList" name="skillsList" type="text" maxlength="240" placeholder="Java, SQL, React (comma separated)" required /><small class="field-help">Add at least one; list skills you can discuss confidently.</small></div>
+              </div>
+              <div class="form-section-label"><span>03</span> Placement readiness factors</div>
+              <div class="field-grid">
+                <div class="field"><label for="sscMarks">SSC marks <span>*</span></label><div class="input-suffix"><input id="sscMarks" name="sscMarks" type="number" min="0" max="100" step="0.1" required /><span>%</span></div></div>
+                <div class="field"><label for="hscMarks">HSC marks <span>*</span></label><div class="input-suffix"><input id="hscMarks" name="hscMarks" type="number" min="0" max="100" step="0.1" required /><span>%</span></div></div>
+                <div class="field"><label for="internships">Internships completed <span>*</span></label><input id="internships" name="internships" type="number" min="0" max="20" step="1" value="0" required /></div>
+                <div class="field"><label for="projects">Projects completed <span>*</span></label><input id="projects" name="projects" type="number" min="0" max="50" step="1" value="0" required /></div>
+                <div class="field"><label for="certifications">Certifications <span>*</span></label><input id="certifications" name="certifications" type="number" min="0" max="50" step="1" value="0" required /></div>
+                <div class="field"><label for="aptitudeScore">Aptitude score <span>*</span></label><div class="input-suffix"><input id="aptitudeScore" name="aptitudeScore" type="number" min="0" max="100" step="1" required /><span>/ 100</span></div></div>
+                <div class="field"><label for="softSkillsScore">Soft skills score <span>*</span></label><div class="input-suffix"><input id="softSkillsScore" name="softSkillsScore" type="number" min="0" max="100" step="1" required /><span>/ 100</span></div></div>
+              </div>
+              <div class="form-footer"><p>Prediction scores use a transparent heuristic baseline, not a trained or validated ML model.</p><button id="submitButton" class="button button-primary" type="submit">Predict placement readiness <span>→</span></button></div>
+              <div id="eligibilityError" class="form-error hidden" role="alert"></div>
+            </form>
+            <aside class="panel assessment-aside">
+              <div class="aside-icon">✦</div><p class="eyebrow">HOW YOUR SCORE WORKS</p><h2>A balanced picture,<br />not just a number.</h2><p class="aside-copy">Your readiness estimate weighs five factors so you can see exactly what to improve.</p>
+              <div class="weight-list">
+                <div><span>Academic performance</span><strong>30%</strong></div><div class="weight-bar"><span style="width:30%"></span></div>
+                <div><span>Backlog status</span><strong>25%</strong></div><div class="weight-bar"><span style="width:25%"></span></div>
+                <div><span>Attendance</span><strong>15%</strong></div><div class="weight-bar"><span style="width:15%"></span></div>
+                <div><span>Technical skills</span><strong>20%</strong></div><div class="weight-bar"><span style="width:20%"></span></div>
+                <div><span>Graduation cohort</span><strong>10%</strong></div><div class="weight-bar"><span style="width:10%"></span></div>
+              </div>
+              <div class="aside-note"><span>ⓘ</span><p>This is a self-assessment, not an official placement decision. Criteria vary by employer and institution.</p></div>
+            </aside>
+          </div>
+          <section id="eligibilityResult" class="panel result-panel hidden" aria-live="polite"></section>
+        </section>
+
+        <section class="view" id="view-companies" aria-labelledby="companiesTitle">
+          <div class="page-heading"><div><p class="eyebrow">FIND YOUR FIT</p><h1 id="companiesTitle">Company eligibility</h1><p class="subheading">Compare your profile with sample campus hiring criteria.</p></div><span class="criteria-badge">6 SAMPLE EMPLOYERS</span></div>
+          <div class="company-summary" id="companySummary"></div>
+          <div id="companyList" class="company-grid" aria-live="polite"><div class="panel loading-card">Loading company criteria…</div></div>
+          <p class="page-disclaimer">Company names and thresholds are examples for practice, not official or current hiring commitments. Check each employer's live role requirements.</p>
+        </section>
+
+        <section class="view" id="view-skills" aria-labelledby="skillsTitle">
+          <div class="page-heading"><div><p class="eyebrow">KNOW YOUR STRENGTHS</p><h1 id="skillsTitle">Skill assessment</h1><p class="subheading">A quick check across technical fundamentals and aptitude.</p></div><span class="assessment-time">6 QUESTIONS <span>·</span> ABOUT 4 MIN</span></div>
+          <div class="skill-intro"><div class="skill-intro-icon">✳</div><div><strong>Low pressure, high signal.</strong><p>Use your results to decide what to practice next. This short quiz is for learning, not formal evaluation.</p></div></div>
+          <form id="skillsForm" class="question-list"></form>
+          <div class="form-footer skill-submit"><p>Your score and category breakdown are available for this visit.</p><button id="skillsSubmit" class="button button-primary" type="submit" form="skillsForm">Submit answers <span>→</span></button></div>
+          <div id="skillsResult" class="panel skill-result hidden" aria-live="polite"></div>
+        </section>
+
+        <section class="view" id="view-resume" aria-labelledby="resumeTitle">
+          <div class="page-heading"><div><p class="eyebrow">MAKE A STRONG FIRST IMPRESSION</p><h1 id="resumeTitle">Resume review</h1><p class="subheading">Get a quick structure and content check before you apply.</p></div></div>
+          <div class="resume-layout">
+            <section class="panel upload-panel">
+              <div class="panel-heading"><div><p class="eyebrow">LOCAL DOCUMENT CHECK</p><h2>Upload your resume</h2></div><span class="file-type-badge">PDF or TXT</span></div>
+              <label class="upload-dropzone" for="resumeFile">
+                <span class="upload-icon">↑</span><strong>Choose a resume to analyze</strong><span>PDF or plain text · maximum 5 MB</span>
+                <span class="button button-secondary">Browse files</span>
+              </label>
+              <input id="resumeFile" class="visually-hidden" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown" />
+              <p id="resumeFileName" class="file-name hidden"></p>
+              <div class="privacy-callout"><span>♧</span><p><strong>Your document stays yours.</strong><br />Analysis runs in your browser. The file is never uploaded or saved.</p></div>
+              <div id="resumeError" class="form-error hidden" role="alert"></div>
+            </section>
+            <aside class="panel resume-checklist">
+              <p class="eyebrow">WHAT WE LOOK FOR</p><h2>Recruiter-friendly essentials</h2>
+              <ul><li><span>✓</span> Clear contact details</li><li><span>✓</span> Education and relevant skills</li><li><span>✓</span> Projects or experience</li><li><span>✓</span> Specific, measurable outcomes</li><li><span>✓</span> Readable length and structure</li></ul>
+              <p class="checklist-note">This automated review checks extracted text only. It does not assess visual design or guarantee ATS compatibility.</p>
+            </aside>
+          </div>
+          <div id="resumeResult" class="panel resume-result hidden" aria-live="polite"></div>
+        </section>
+
+        <section class="view" id="view-prep" aria-labelledby="prepTitle">
+          <div class="page-heading"><div><p class="eyebrow">SHOW UP WITH CONFIDENCE</p><h1 id="prepTitle">Placement preparation</h1><p class="subheading">Practice a little, learn a lot. Explore focused questions and resources.</p></div></div>
+          <div class="prep-banner"><div><span class="banner-tag">YOUR PRACTICE PLAN</span><h2>Progress comes from<br />showing up consistently.</h2><p>Pick a topic, work through a few questions, and revisit what felt difficult.</p><button class="button button-light" type="button" data-nav="skills">Take the skill check <span>→</span></button></div><div class="prep-mark" aria-hidden="true">P<span>+</span></div></div>
+          <div class="prep-columns">
+            <section class="panel prep-questions"><div class="panel-heading"><div><p class="eyebrow">QUICK PRACTICE</p><h2>Aptitude questions</h2></div><span class="topic-pill orange-pill">APTITUDE</span></div><div id="aptitudePractice" class="practice-list"></div></section>
+            <section class="panel prep-questions"><div class="panel-heading"><div><p class="eyebrow">QUICK PRACTICE</p><h2>Technical questions</h2></div><span class="topic-pill blue-pill">TECHNICAL</span></div><div id="technicalPractice" class="practice-list"></div></section>
+          </div>
+          <section class="panel resources-panel"><div class="panel-heading"><div><p class="eyebrow">KEEP LEARNING</p><h2>Useful practice resources</h2></div></div><div class="resource-grid">
+            <a class="resource-card" href="https://www.hackerrank.com/domains" target="_blank" rel="noreferrer"><span class="resource-icon violet">⌘</span><span><strong>HackerRank</strong><small>Practice coding challenges</small></span><span class="resource-arrow">↗</span></a>
+            <a class="resource-card" href="https://www.indiabix.com/" target="_blank" rel="noreferrer"><span class="resource-icon orange">◷</span><span><strong>IndiaBIX</strong><small>Aptitude and interview practice</small></span><span class="resource-arrow">↗</span></a>
+            <a class="resource-card" href="https://developer.mozilla.org/en-US/docs/Learn" target="_blank" rel="noreferrer"><span class="resource-icon blue">⌘</span><span><strong>MDN Learn</strong><small>Web development fundamentals</small></span><span class="resource-arrow">↗</span></a>
+          </div></section>
+          <section class="tip-panel"><span class="tip-icon">✦</span><div><p class="eyebrow">A TIP TO TAKE WITH YOU</p><strong>Make your projects easy to explain.</strong><p>Practice a concise story: the problem, your contribution, the tools you chose, and what you learned.</p></div></section>
+        </section>
+
+        <footer class="app-footer"><span>PlacementPath <b>·</b> Placement Eligibility Predictor <strong>v2.0</strong></span><span>Built for your next step <span class="footer-star">✦</span></span></footer>
+      </main>
+    </div>
+  </div>
+  <script src="js/predictor.js" type="module"></script>
+</body>
+</html>
