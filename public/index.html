@@ -46,7 +46,9 @@
         <button class="nav-link active" type="button" data-nav="dashboard"><span class="nav-icon">⌂</span> Overview</button>
         <button class="nav-link" type="button" data-nav="eligibility"><span class="nav-icon">◉</span> Eligibility</button>
         <button class="nav-link" type="button" data-nav="companies"><span class="nav-icon">▦</span> Companies</button>
+        <button class="nav-link" type="button" data-nav="jobs"><span class="nav-icon">▣</span> Job Opportunities</button>
         <button class="nav-link" type="button" data-nav="skills"><span class="nav-icon">✳</span> Skill assessment</button>
+        <button class="nav-link" type="button" data-nav="placement-assessment"><span class="nav-icon">✓</span> Placement Assessment</button>
         <button class="nav-link" type="button" data-nav="resume"><span class="nav-icon">▤</span> Resume review</button>
         <button class="nav-link" type="button" data-nav="prep"><span class="nav-icon">◷</span> Interview prep</button>
       </nav>
@@ -211,12 +213,81 @@
           <p class="page-disclaimer">Company names and thresholds are examples for practice, not official or current hiring commitments. Check each employer's live role requirements.</p>
         </section>
 
+        <section class="view" id="view-jobs" aria-labelledby="jobsTitle">
+          <div class="page-heading jobs-heading">
+            <div><p class="eyebrow">LIVE COMPANY CAREER FEEDS</p><h1 id="jobsTitle">Job opportunities</h1><p class="subheading">Find verified openings that fit your skills. Listings are never generated or simulated.</p></div>
+            <button id="refreshJobs" class="button button-primary" type="button"><span>↻</span> Refresh jobs</button>
+          </div>
+          <div class="job-intro panel">
+            <div class="job-intro-copy"><span class="job-intro-icon">▣</span><div><strong>Get tailored recommendations</strong><p id="jobResumeStatus">Upload a PDF resume for skill matching. Your file is analyzed locally and never leaves this browser.</p></div></div>
+            <label class="button button-secondary job-upload-button" for="jobResumeFile">Upload PDF resume</label>
+            <input id="jobResumeFile" class="visually-hidden" type="file" accept=".pdf,application/pdf" />
+          </div>
+          <div id="jobResumeDetails" class="job-resume-details panel hidden" aria-live="polite"></div>
+          <div id="jobFeedNotice" class="job-feed-notice notice hidden" role="status"></div>
+          <div class="job-toolbar">
+            <label class="job-search"><span aria-hidden="true">⌕</span><input id="jobSearch" type="search" placeholder="Search roles, companies, or skills" aria-label="Search jobs" /></label>
+            <button id="showSavedJobs" class="button button-secondary" type="button" aria-pressed="false">☆ Saved jobs <span id="savedJobCount">0</span></button>
+            <button id="saveJobPreferences" class="button button-secondary" type="button">Save filters</button>
+          </div>
+          <section class="job-filter-panel panel" aria-label="Filter job opportunities">
+            <div class="job-filter-grid">
+              <label class="field"><span>Company</span><select id="jobCompany"><option value="">All companies</option></select></label>
+              <label class="field"><span>Job role</span><input id="jobRole" type="search" placeholder="e.g. Software Engineer" /></label>
+              <label class="field"><span>Location</span><input id="jobLocation" type="search" placeholder="City or country" /></label>
+              <label class="field"><span>Work mode</span><select id="jobWorkMode"><option value="">Any mode</option><option>Remote</option><option>Hybrid</option><option>On-site</option><option>Unspecified</option></select></label>
+              <label class="field"><span>Experience</span><select id="jobExperience"><option value="">Any experience</option><option value="fresher">Fresher eligible</option><option value="experienced">Experienced</option></select></label>
+              <label class="field"><span>Skills</span><input id="jobSkills" type="search" placeholder="e.g. React, Python" /></label>
+              <label class="field"><span>Minimum match</span><select id="jobMinMatch"><option value="0">Any score</option><option value="25">25%+</option><option value="50">50%+</option><option value="75">75%+</option></select></label>
+              <label class="field"><span>Sort by</span><select id="jobSort"><option value="match">Best resume match</option><option value="latest">Latest postings</option><option value="deadline">Application deadline</option></select></label>
+            </div>
+          </section>
+          <div class="job-results-heading"><h2 id="jobResultsTitle">Verified openings</h2><span id="jobResultCount">Loading listings…</span></div>
+          <div id="jobList" class="job-list" aria-live="polite"><div class="panel loading-card">Checking configured company career feeds…</div></div>
+          <section class="career-links-panel panel">
+            <div class="panel-heading"><div><p class="eyebrow">OFFICIAL CAREER PAGES</p><h2>Search companies directly</h2></div></div>
+            <p class="career-links-note">No verified feed is configured for a company? Visit its official careers page. These links do not imply that a role is currently open.</p>
+            <div id="careerPageLinks" class="career-page-links"></div>
+          </section>
+          <div id="jobLearningSuggestions" class="panel job-learning hidden" aria-live="polite"></div>
+        </section>
+
         <section class="view" id="view-skills" aria-labelledby="skillsTitle">
           <div class="page-heading"><div><p class="eyebrow">KNOW YOUR STRENGTHS</p><h1 id="skillsTitle">Skill assessment</h1><p class="subheading">A quick check across technical fundamentals and aptitude.</p></div><span class="assessment-time">6 QUESTIONS <span>·</span> ABOUT 4 MIN</span></div>
           <div class="skill-intro"><div class="skill-intro-icon">✳</div><div><strong>Low pressure, high signal.</strong><p>Use your results to decide what to practice next. This short quiz is for learning, not formal evaluation.</p></div></div>
           <form id="skillsForm" class="question-list"></form>
           <div class="form-footer skill-submit"><p>Your score and category breakdown are available for this visit.</p><button id="skillsSubmit" class="button button-primary" type="submit" form="skillsForm">Submit answers <span>→</span></button></div>
           <div id="skillsResult" class="panel skill-result hidden" aria-live="polite"></div>
+        </section>
+
+        <section class="view" id="view-placement-assessment" aria-labelledby="placementAssessmentTitle">
+          <div class="page-heading"><div><p class="eyebrow">YOUR PLACEMENT READINESS</p><h1 id="placementAssessmentTitle">Placement Assessment</h1><p class="subheading">Progress through three timed rounds. Your answers are scored and saved securely.</p></div></div>
+          <div class="assessment-hero">
+            <div><span class="banner-tag">THREE ROUNDS · ONE SKILL AT A TIME</span><h2>Show what you know.<br />Build what comes next.</h2><p>Each passed round unlocks the next. If you don't pass, review the explanations and retake when you're ready.</p></div>
+            <div class="assessment-hero-stats"><div><strong>65</strong><span>questions total</span></div><div><strong>105 min</strong><span>maximum time</span></div><div><strong>3</strong><span>progressive rounds</span></div></div>
+          </div>
+          <div class="assessment-personalize panel"><div><p class="eyebrow">OPTIONAL TECHNICAL PERSONALIZATION</p><p>Round 2 can prioritize topics related to your resume skills and target role. Upload a resume from Job Opportunities or choose a focus.</p></div><label for="assessmentTargetRole">Target role<select id="assessmentTargetRole"><option value="">Use my profile / resume</option><option>Java Developer</option><option>Python Developer</option><option>Frontend Developer</option><option>Backend Developer</option><option>Full Stack Developer</option><option>Software Engineer</option></select></label></div>
+          <div id="placementAssessmentNotice" class="notice notice-error hidden" role="alert"></div>
+          <div id="placementAssessmentHome">
+            <div class="panel-heading assessment-section-heading"><div><p class="eyebrow">ROUND PROGRESSION</p><h2>Your assessment path</h2></div><span class="assessment-saving-note">Progress saves automatically</span></div>
+            <div id="assessmentRoundCards" class="assessment-round-grid"><div class="panel loading-card">Loading your assessment progress…</div></div>
+            <section class="panel assessment-instructions"><div><p class="eyebrow">BEFORE YOU BEGIN</p><h2>How it works</h2></div><div class="instruction-grid"><p><strong>One question at a time</strong><br />Use Previous, Next, or the question map. Unanswered questions are allowed.</p><p><strong>Timed and server-scored</strong><br />The timer starts when you begin. Answers and results are saved to your account.</p><p><strong>Review after submitting</strong><br />Correct answers and explanations appear only after submission.</p></div></section>
+          </div>
+          <section id="assessmentRunner" class="assessment-runner hidden" aria-live="polite">
+            <div class="assessment-runner-top panel"><div><p class="eyebrow" id="assessmentRoundLabel">ROUND 1</p><h2 id="assessmentRunTitle">Assessment round</h2><p id="assessmentRunProgress">Question 1 of 20</p></div><div class="assessment-timer"><span>TIME REMAINING</span><strong id="assessmentTimer">30:00</strong></div></div>
+            <div class="assessment-progress-track"><span id="assessmentProgressBar"></span></div>
+            <div class="assessment-workspace">
+              <aside class="panel assessment-question-map"><div class="panel-heading"><div><p class="eyebrow">QUESTION MAP</p><h2>Your progress</h2></div><span id="assessmentAnsweredCount">0 answered</span></div><div id="assessmentQuestionNav" class="assessment-question-nav"></div><p class="assessment-map-legend"><span class="answered-dot"></span> Answered <span class="current-dot"></span> Current</p></aside>
+              <div class="panel assessment-question-panel">
+                <div class="assessment-question-meta"><span id="assessmentQuestionCategory" class="topic-pill blue-pill"></span><span id="assessmentQuestionDifficulty" class="difficulty-pill"></span><span id="assessmentQuestionMarks" class="question-number"></span></div>
+                <h3 id="assessmentQuestionPrompt"></h3>
+                <div id="assessmentQuestionOptions" class="assessment-options"></div>
+                <div class="assessment-question-actions"><button id="assessmentPrevious" class="button button-secondary" type="button">← Previous</button><button id="assessmentNext" class="button button-primary" type="button">Next question →</button><button id="assessmentSubmit" class="button button-primary hidden" type="button">Submit round</button></div>
+              </div>
+            </div>
+          </section>
+          <section id="assessmentResultPanel" class="assessment-result-panel hidden" aria-live="polite"></section>
+          <section class="panel assessment-history-panel"><div class="panel-heading"><div><p class="eyebrow">YOUR SAVED ATTEMPTS</p><h2>Assessment history</h2></div></div><div id="assessmentHistoryList" class="assessment-history-list"><p class="history-empty">Completed rounds will appear here.</p></div></section>
         </section>
 
         <section class="view" id="view-resume" aria-labelledby="resumeTitle">

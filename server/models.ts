@@ -78,6 +78,66 @@ const predictionSchema = new Schema({
 
 predictionSchema.index({ userId: 1, createdAt: -1 });
 
+const jobBookmarkSchema = new Schema({
+  userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
+  jobId: { type: String, required: true, maxlength: 240 },
+  company: { type: String, required: true, maxlength: 100 },
+  title: { type: String, required: true, maxlength: 200 },
+  location: { type: String, required: true, maxlength: 200 },
+  url: { type: String, required: true, maxlength: 1000 },
+  requiredSkills: { type: [String], default: [] },
+  workMode: { type: String, required: true, maxlength: 40 },
+  postedAt: { type: Date, default: null }
+}, { timestamps: true });
+
+jobBookmarkSchema.index({ userId: 1, jobId: 1 }, { unique: true });
+
+const jobPreferenceSchema = new Schema({
+  userId: { type: Schema.Types.ObjectId, ref: "User", required: true, unique: true, index: true },
+  company: { type: String, maxlength: 100, default: "" },
+  role: { type: String, maxlength: 120, default: "" },
+  location: { type: String, maxlength: 120, default: "" },
+  workMode: { type: String, maxlength: 40, default: "" },
+  experience: { type: String, maxlength: 40, default: "" },
+  skills: { type: String, maxlength: 200, default: "" },
+  minMatch: { type: Number, min: 0, max: 100, default: 0 },
+  sort: { type: String, enum: ["match", "latest", "deadline"], default: "match" }
+}, { timestamps: true });
+
+const assessmentQuestionSchema = new Schema({
+  id: { type: String, required: true },
+  category: { type: String, required: true },
+  difficulty: { type: String, enum: ["Easy", "Medium", "Hard"], required: true },
+  prompt: { type: String, required: true },
+  options: { type: [String], required: true, validate: (options: string[]) => options.length === 4 },
+  correctOption: { type: Number, required: true, min: 0, max: 3 },
+  explanation: { type: String, required: true },
+  marks: { type: Number, required: true, min: 1 },
+  skillTags: { type: [String], default: [] }
+}, { _id: false });
+
+const assessmentAttemptSchema = new Schema({
+  userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
+  round: { type: Number, required: true, enum: [1, 2, 3] },
+  attemptNumber: { type: Number, required: true, min: 1 },
+  questions: { type: [assessmentQuestionSchema], required: true },
+  selectedAnswers: { type: [Schema.Types.Mixed], required: true, default: [] },
+  durationSeconds: { type: Number, required: true },
+  startedAt: { type: Date, required: true },
+  expiresAt: { type: Date, required: true },
+  status: { type: String, enum: ["in_progress", "completed"], required: true, default: "in_progress" },
+  result: { type: Schema.Types.Mixed, default: undefined }
+}, { timestamps: true });
+
+assessmentAttemptSchema.index({ userId: 1, round: 1, attemptNumber: 1 }, { unique: true });
+assessmentAttemptSchema.index(
+  { userId: 1, status: 1 },
+  { unique: true, partialFilterExpression: { status: "in_progress" } }
+);
+
 export const User = model("User", userSchema);
 export const Student = model("Student", studentSchema);
 export const Prediction = model("Prediction", predictionSchema);
+export const JobBookmark = model("JobBookmark", jobBookmarkSchema);
+export const JobPreference = model("JobPreference", jobPreferenceSchema);
+export const AssessmentAttempt = model("AssessmentAttempt", assessmentAttemptSchema);
