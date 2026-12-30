@@ -1,0 +1,13 @@
+
+{
+  "rewrites": [
+    {
+      "source": "/js/:path*",
+      "destination": "https://placement-predictor-proj.onrender.com/js/:path*"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "https://placement-predictor-proj.onrender.com/api/:path*"
+    }
+  ]
+}
